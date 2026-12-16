@@ -39,6 +39,13 @@ jobs:
             & $makensis /INPUTCHARSET UTF8 "/DVERSION=$version" "/DVI_VERSION=$version.0" CodexPlusPlus.nsi
             if ($LASTEXITCODE -ne 0) { throw 'Installer packaging failed' }
           } finally { Pop-Location }
+      # 先上传安装包：升级验收依赖官网旧版下载，旧版地址失效时也能拿到本次构建产物。
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fastaiapi-windows-x64
+          path: dist/windows/*-setup.exe
+          if-no-files-found: error
+          retention-days: 14
       - name: Test real Windows install and overwrite upgrade
         shell: pwsh
         run: |
@@ -53,9 +60,3 @@ jobs:
           name: windows-upgrade-acceptance
           path: ${{ runner.temp }}/fastaiapi-install-acceptance/result.json
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
-        with:
-          name: fastaiapi-windows-x64
-          path: dist/windows/*-setup.exe
-          if-no-files-found: error
-          retention-days: 14

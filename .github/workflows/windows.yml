@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: fastaiapi-groups/CodexPlusPlus
-          ref: fe96c98a323ed46a16d4f7f366403ea040b85a87
+          ref: 0c29c480e19e601a75cea0753bc08d07e65b6b0e
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -36,7 +36,7 @@ jobs:
           if (-not (Test-Path $makensis)) { throw 'NSIS compiler missing' }
           Push-Location scripts/installer/windows
           try {
-            & $makensis /INPUTCHARSET UTF8 "/DVERSION=$version" CodexPlusPlus.nsi
+            & $makensis /INPUTCHARSET UTF8 "/DVERSION=$version" "/DVI_VERSION=$version.0" CodexPlusPlus.nsi
             if ($LASTEXITCODE -ne 0) { throw 'Installer packaging failed' }
           } finally { Pop-Location }
       - name: Test real Windows install and overwrite upgrade
@@ -44,7 +44,7 @@ jobs:
         run: |
           $installer = (Get-ChildItem dist/windows/*-setup.exe | Select-Object -First 1).FullName
           $scriptPath = (Resolve-Path scripts/test-windows-upgrade.ps1).Path
-          $script = [IO.File]::ReadAllText($scriptPath).Replace('1.11.3', '2.6.4').Replace('9f9ee02dbdd80ad0b054f5ff7b6382089289ea88ab38963c1c32a6e05d660166', 'e31607f2d5768adcdda110de744d24249c20dbabfa43c2f62918750e2e785e6a')
+          $script = [IO.File]::ReadAllText($scriptPath).Replace('1.11.3', '2.6.6').Replace('9f9ee02dbdd80ad0b054f5ff7b6382089289ea88ab38963c1c32a6e05d660166', '718dc837bf250e413d2fb095a5ec7a6a2dff545ee1e53b95615c2645d4fef8c0')
           [IO.File]::WriteAllText($scriptPath, $script)
           & $scriptPath -Installer $installer
       - uses: actions/upload-artifact@v4
